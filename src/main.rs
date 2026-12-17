@@ -1,5 +1,7 @@
 use macroquad::prelude::*;
 
+mod map;
+
 #[macroquad::main("EpiBomberman")]
 async fn main() {
     loop {
