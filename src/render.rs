@@ -1,0 +1,27 @@
+use macroquad::prelude::*;
+
+use crate::game::Game;
+use crate::map::{MAP_HEIGHT, MAP_WIDTH, Tile};
+
+pub fn draw_game(game: &Game) {
+    let map_width = MAP_WIDTH as f32;
+    let map_height = MAP_HEIGHT as f32;
+    let tile_size = (screen_width() / map_width).min(screen_height() / map_height);
+    let left = (screen_width() - tile_size * map_width) / 2.0;
+    let top = (screen_height() - tile_size * map_height) / 2.0;
+
+    clear_background(BLACK);
+
+    for y in 0..MAP_HEIGHT {
+        for x in 0..MAP_WIDTH {
+            let color = match game.map.get(x, y) {
+                Tile::Floor => DARKGREEN,
+                Tile::Wall => DARKGRAY,
+                Tile::Block => BROWN,
+            };
+            let tile_x = left + x as f32 * tile_size;
+            let tile_y = top + y as f32 * tile_size;
+            draw_rectangle(tile_x, tile_y, tile_size, tile_size, color);
+        }
+    }
+}
