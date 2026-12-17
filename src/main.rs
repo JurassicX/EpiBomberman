@@ -2,6 +2,7 @@ use macroquad::prelude::*;
 
 mod game;
 mod map;
+mod player;
 mod render;
 
 use game::{Game, TICK};
@@ -18,11 +19,28 @@ async fn main() {
     loop {
         unused_time += get_frame_time().min(MAX_FRAME_TIME);
         while unused_time >= TICK {
-            game.update();
+            game.update(read_direction());
             unused_time -= TICK;
         }
 
         render::draw_game(&game);
         next_frame().await;
     }
+}
+
+fn read_direction() -> Vec2 {
+    let mut direction = Vec2::ZERO;
+    if is_key_down(KeyCode::Left) {
+        direction.x -= 1.0;
+    }
+    if is_key_down(KeyCode::Right) {
+        direction.x += 1.0;
+    }
+    if is_key_down(KeyCode::Up) {
+        direction.y -= 1.0;
+    }
+    if is_key_down(KeyCode::Down) {
+        direction.y += 1.0;
+    }
+    direction
 }
