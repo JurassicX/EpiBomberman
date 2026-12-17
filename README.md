@@ -17,6 +17,10 @@ A grid-based bomb game written in Rust with macroquad.
 cargo run
 ```
 
+## Controls
+
+- Arrow keys: move
+
 ## Check the code
 
 ```sh

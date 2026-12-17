@@ -2,6 +2,7 @@ use macroquad::prelude::*;
 
 use crate::game::Game;
 use crate::map::{MAP_HEIGHT, MAP_WIDTH, Tile};
+use crate::player::PLAYER_SIZE;
 
 pub fn draw_game(game: &Game) {
     let map_width = MAP_WIDTH as f32;
@@ -24,4 +25,9 @@ pub fn draw_game(game: &Game) {
             draw_rectangle(tile_x, tile_y, tile_size, tile_size, color);
         }
     }
+
+    let player_size = PLAYER_SIZE * tile_size;
+    let player_x = left + game.player.position.x * tile_size - player_size / 2.0;
+    let player_y = top + game.player.position.y * tile_size - player_size / 2.0;
+    draw_rectangle(player_x, player_y, player_size, player_size, WHITE);
 }
