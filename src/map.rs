@@ -33,6 +33,11 @@ impl Map {
         let index = y * MAP_WIDTH + x;
         self.tiles[index as usize]
     }
+
+    pub fn set(&mut self, x: i32, y: i32, tile: Tile) {
+        let index = y * MAP_WIDTH + x;
+        self.tiles[index as usize] = tile;
+    }
 }
 
 fn generate_tile(x: i32, y: i32) -> Tile {

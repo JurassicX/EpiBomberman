@@ -9,6 +9,7 @@ const PLAYER_SPEED: f32 = 4.0;
 pub struct Player {
     pub position: Vec2,
     pub bomb_limit: usize,
+    pub bomb_range: i32,
 }
 
 impl Player {
@@ -16,6 +17,7 @@ impl Player {
         Player {
             position,
             bomb_limit: 1,
+            bomb_range: 2,
         }
     }
 
