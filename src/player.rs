@@ -8,27 +8,41 @@ const PLAYER_SPEED: f32 = 4.0;
 
 pub struct Player {
     pub position: Vec2,
+    pub bomb_limit: usize,
 }
 
 impl Player {
     pub fn new(position: Vec2) -> Player {
-        Player { position }
+        Player {
+            position,
+            bomb_limit: 1,
+        }
     }
 
-    pub fn update(&mut self, direction: Vec2, map: &Map) {
+    pub fn cell(&self) -> IVec2 {
+        cell_at(self.position)
+    }
+
+    pub fn touches(&self, cell: IVec2) -> bool {
+        corners(self.position)
+            .iter()
+            .any(|corner| cell_at(*corner) == cell)
+    }
+
+    pub fn update(&mut self, direction: Vec2, map: &Map, solid_bombs: &[IVec2]) {
         if direction.x != 0.0 {
-            self.walk(vec2(direction.x, 0.0), map);
+            self.walk(vec2(direction.x, 0.0), map, solid_bombs);
         }
         if direction.y != 0.0 {
-            self.walk(vec2(0.0, direction.y), map);
+            self.walk(vec2(0.0, direction.y), map, solid_bombs);
         }
     }
 
-    fn walk(&mut self, direction: Vec2, map: &Map) {
+    fn walk(&mut self, direction: Vec2, map: &Map, solid_bombs: &[IVec2]) {
         let distance = PLAYER_SPEED * TICK;
         let target = self.position + direction * distance;
 
-        if is_free(target, map) {
+        if is_free(target, map, solid_bombs) {
             self.position = target;
         } else {
             self.slide_into_corridor(direction, distance, map);
@@ -50,21 +64,29 @@ impl Player {
     }
 }
 
-fn is_free(position: Vec2, map: &Map) -> bool {
+fn is_free(position: Vec2, map: &Map, solid_bombs: &[IVec2]) -> bool {
+    corners(position).iter().all(|corner| {
+        tile_at(*corner, map) == Tile::Floor && !solid_bombs.contains(&cell_at(*corner))
+    })
+}
+
+fn corners(position: Vec2) -> [Vec2; 4] {
     let half = PLAYER_SIZE / 2.0;
-    let corners = [
+    [
         position + vec2(-half, -half),
         position + vec2(half, -half),
         position + vec2(-half, half),
         position + vec2(half, half),
-    ];
-    corners
-        .iter()
-        .all(|corner| tile_at(*corner, map) == Tile::Floor)
+    ]
+}
+
+fn cell_at(position: Vec2) -> IVec2 {
+    position.floor().as_ivec2()
 }
 
 fn tile_at(position: Vec2, map: &Map) -> Tile {
-    map.get(position.x.floor() as i32, position.y.floor() as i32)
+    let cell = cell_at(position);
+    map.get(cell.x, cell.y)
 }
 
 #[cfg(test)]
@@ -77,7 +99,7 @@ mod tests {
     #[test]
     fn player_moves_less_than_a_cell_per_tick() {
         let mut player = Player::new(vec2(1.5, 1.5));
-        player.update(RIGHT, &Map::new());
+        player.update(RIGHT, &Map::new(), &[]);
         assert!(player.position.x > 1.5);
         assert!(player.position.x < 2.0);
     }
@@ -87,7 +109,7 @@ mod tests {
         let map = Map::new();
         let mut player = Player::new(vec2(1.5, 1.5));
         for _ in 0..60 {
-            player.update(UP, &map);
+            player.update(UP, &map, &[]);
         }
         assert!(player.position.y >= 1.0 + PLAYER_SIZE / 2.0);
     }
@@ -97,7 +119,7 @@ mod tests {
         let map = Map::new();
         let mut player = Player::new(vec2(1.5, 1.9));
         for _ in 0..30 {
-            player.update(RIGHT, &map);
+            player.update(RIGHT, &map, &[]);
         }
         assert!(player.position.x > 2.0);
         assert!(player.position.y < 1.7);
