@@ -26,6 +26,12 @@ pub fn draw_game(game: &Game) {
         }
     }
 
+    for flame in &game.flames {
+        let flame_x = left + flame.cell.x as f32 * tile_size;
+        let flame_y = top + flame.cell.y as f32 * tile_size;
+        draw_rectangle(flame_x, flame_y, tile_size, tile_size, ORANGE);
+    }
+
     for bomb in &game.bombs {
         let bomb_x = left + (bomb.cell.x as f32 + 0.5) * tile_size;
         let bomb_y = top + (bomb.cell.y as f32 + 0.5) * tile_size;
