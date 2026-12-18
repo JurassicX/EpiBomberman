@@ -1,5 +1,6 @@
 use macroquad::prelude::*;
 
+mod bomb;
 mod game;
 mod map;
 mod player;
@@ -15,11 +16,17 @@ async fn main() {
 
     let mut game = Game::new();
     let mut unused_time = 0.0;
+    let mut bomb_pressed = false;
 
     loop {
         unused_time += get_frame_time().min(MAX_FRAME_TIME);
+        if is_key_pressed(KeyCode::Space) {
+            bomb_pressed = true;
+        }
+
         while unused_time >= TICK {
-            game.update(read_direction());
+            game.update(read_direction(), bomb_pressed);
+            bomb_pressed = false;
             unused_time -= TICK;
         }
 

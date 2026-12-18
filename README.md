@@ -20,6 +20,7 @@ cargo run
 ## Controls
 
 - Arrow keys: move
+- Space: place a bomb
 
 ## Check the code
 

@@ -26,6 +26,12 @@ pub fn draw_game(game: &Game) {
         }
     }
 
+    for bomb in &game.bombs {
+        let bomb_x = left + (bomb.cell.x as f32 + 0.5) * tile_size;
+        let bomb_y = top + (bomb.cell.y as f32 + 0.5) * tile_size;
+        draw_circle(bomb_x, bomb_y, tile_size * 0.4, BLACK);
+    }
+
     let player_size = PLAYER_SIZE * tile_size;
     let player_x = left + game.player.position.x * tile_size - player_size / 2.0;
     let player_y = top + game.player.position.y * tile_size - player_size / 2.0;
